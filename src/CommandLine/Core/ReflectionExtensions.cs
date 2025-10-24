@@ -39,9 +39,9 @@ namespace CommandLine.Core
         {
             return
                 (from pi in type.FlattenHierarchy().SelectMany(x => x.GetTypeInfo().GetProperties())
-                    let attrs = pi.GetCustomAttributes(typeof(UsageAttribute), true)
-                    where attrs.Any()
-                    select Tuple.Create(pi, (UsageAttribute)attrs.First()))
+                 let attrs = pi.GetCustomAttributes(typeof(UsageAttribute), true)
+                 where attrs.Any()
+                 select Tuple.Create(pi, (UsageAttribute)attrs.First()))
                         .SingleOrDefault()
                         .ToMaybe();
         }
@@ -125,16 +125,16 @@ namespace CommandLine.Core
 
         public static bool IsMutable(this Type type)
         {
-            if(type == typeof(object))
+            if (type == typeof(object))
                 return true;
 
             // Find all inherited defined properties and fields on the type
             var inheritedTypes = type.GetTypeInfo().FlattenHierarchy().Select(i => i.GetTypeInfo());
 
-            foreach (var inheritedType in inheritedTypes) 
+            foreach (var inheritedType in inheritedTypes)
             {
                 if (
-                    inheritedType.GetTypeInfo().GetProperties(BindingFlags.Public | BindingFlags.Instance).Any(p => p.CanWrite) ||
+                    inheritedType.GetTypeInfo().GetProperties(BindingFlags.Public | BindingFlags.Instance).Any(p => p.IsMutable()) ||
                     inheritedType.GetTypeInfo().GetFields(BindingFlags.Public | BindingFlags.Instance).Any()
                     )
                 {
@@ -162,7 +162,7 @@ namespace CommandLine.Core
             }
 
             var ctorTypes = type.GetSpecifications(pi => pi.PropertyType).ToArray();
- 
+
             return ReflectionHelper.CreateDefaultImmutableInstance(type, ctorTypes);
         }
 
@@ -206,7 +206,7 @@ namespace CommandLine.Core
             return
                    (type.GetTypeInfo().IsValueType && type != typeof(Guid))
                 || type.GetTypeInfo().IsPrimitive
-                || new [] { 
+                || new[] {
                      typeof(string)
                     ,typeof(decimal)
                     ,typeof(DateTime)
@@ -218,10 +218,31 @@ namespace CommandLine.Core
 
         public static bool IsCustomStruct(this Type type)
         {
-            var isStruct = type.GetTypeInfo().IsValueType && !type.GetTypeInfo().IsPrimitive && !type.GetTypeInfo().IsEnum &&  type != typeof(Guid);
+            var isStruct = type.GetTypeInfo().IsValueType && !type.GetTypeInfo().IsPrimitive && !type.GetTypeInfo().IsEnum && type != typeof(Guid);
             if (!isStruct) return false;
             var ctor = type.GetTypeInfo().GetConstructor(new[] { typeof(string) });
             return ctor != null;
         }
+
+#if NET5_0_OR_GREATER
+        public static bool IsInitOnly(this PropertyInfo propertyInfo)
+        {
+            var setMethod = propertyInfo.SetMethod;
+
+            if (setMethod == null)
+                return false;
+
+            var isExternalInitType = typeof(System.Runtime.CompilerServices.IsExternalInit);
+
+            return setMethod.ReturnParameter.GetRequiredCustomModifiers().Contains(isExternalInitType);
+        }
+#endif
+
+        public static bool IsMutable(this PropertyInfo propertyInfo) =>
+#if NET5_0_OR_GREATER
+            propertyInfo.CanWrite && !propertyInfo.SetMethod.IsPrivate && !propertyInfo.IsInitOnly();
+#else
+            propertyInfo.CanWrite && !propertyInfo.SetMethod.IsPrivate;
+#endif
     }
 }
