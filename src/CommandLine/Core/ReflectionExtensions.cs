@@ -240,9 +240,9 @@ namespace CommandLine.Core
 
         public static bool IsMutable(this PropertyInfo propertyInfo) =>
 #if NET5_0_OR_GREATER
-            propertyInfo.CanWrite && !propertyInfo.SetMethod.IsPrivate && !propertyInfo.IsInitOnly();
+            propertyInfo.CanWrite && propertyInfo.GetSetMethod(false) != null && !propertyInfo.IsInitOnly();
 #else
-            propertyInfo.CanWrite && !propertyInfo.SetMethod.IsPrivate;
+            propertyInfo.CanWrite && propertyInfo.GetSetMethod(false) != null;
 #endif
     }
 }
