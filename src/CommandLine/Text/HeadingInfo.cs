@@ -10,7 +10,7 @@ using CSharpx;
 namespace CommandLine.Text
 {
     /// <summary>
-    /// Models the heading part of an help text.
+    /// Models the heading part of help text.
     /// You can assign it where you assign any <see cref="System.String"/> instance.
     /// </summary>
     public class HeadingInfo
@@ -27,29 +27,23 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentException">Thrown when parameter <paramref name="programName"/> is null or empty string.</exception>
         public HeadingInfo(string programName, string version = null)
         {
-            if (string.IsNullOrWhiteSpace("programName")) throw new ArgumentException("programName");
+            if (string.IsNullOrWhiteSpace("programName")) throw new ArgumentException(nameof(programName));
 
             this.programName = programName;
             this.version = version;
         }
 
         /// <summary>
-        /// An empty object used for initialization. 
+        /// An empty object used for initialization.
         /// </summary>
-        public static HeadingInfo Empty
-        {
-            get
-            {
-                return new HeadingInfo("");
-            }
-        }
+        public static HeadingInfo Empty => new(string.Empty);
 
         /// <summary>
         /// Gets the default heading instance.
         /// The title is retrieved from <see cref="AssemblyTitleAttribute"/>,
-        /// or the assembly short name if its not defined.
+        /// or the assembly short name if it's not defined.
         /// The version is retrieved from <see cref="AssemblyInformationalVersionAttribute"/>,
-        /// or the assembly version if its not defined.
+        /// or the assembly version if it's not defined.
         /// </summary>
         public static HeadingInfo Default
         {
@@ -102,8 +96,8 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentNullException">Thrown when parameter <paramref name="writer"/> is null.</exception>
         public void WriteMessage(string message, TextWriter writer)
         {
-            if (string.IsNullOrWhiteSpace("message")) throw new ArgumentException("message");
-            if (writer == null) throw new ArgumentNullException("writer");
+            if (string.IsNullOrWhiteSpace("message")) throw new ArgumentException(nameof(message));
+            if (writer == null) throw new ArgumentNullException(nameof(writer));
 
             writer.WriteLine(
                 new StringBuilder(programName.Length + message.Length + 2)

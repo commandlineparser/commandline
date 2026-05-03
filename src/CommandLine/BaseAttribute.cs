@@ -11,7 +11,6 @@ namespace CommandLine
     {
         private int min;
         private int max;
-        private object @default;
         private Infrastructure.LocalizableAttributeProperty helpText;
         private string metaValue;
         private Type resourceType;
@@ -44,12 +43,12 @@ namespace CommandLine
         /// <remarks>If not set, no lower range is enforced.</remarks>
         public int Min
         {
-            get { return min; }
+            get => min;
             set
             {
                 if (value < 0)
                 {
-                    throw new ArgumentNullException("value");
+                    throw new ArgumentNullException(nameof(value));
                 }
 
                 min = value;
@@ -63,12 +62,12 @@ namespace CommandLine
         /// <remarks>If not set, no upper range is enforced.</remarks>
         public int Max
         {
-            get { return max; }
+            get => max;
             set
             {
                 if (value < 0)
                 {
-                    throw new ArgumentNullException("value");
+                    throw new ArgumentNullException(nameof(value));
                 }
 
                 max = value;
@@ -78,14 +77,7 @@ namespace CommandLine
         /// <summary>
         /// Gets or sets mapped property default value.
         /// </summary>
-        public object Default
-        {
-            get { return @default; }
-            set
-            {
-                @default = value;
-            }
-        }
+        public object Default { get; set; }
 
         /// <summary>
         /// Gets or sets a short description of this command line option. Usually a sentence summary.
@@ -93,7 +85,7 @@ namespace CommandLine
         public string HelpText
         {
             get => helpText.Value??string.Empty;
-            set => helpText.Value = value ?? throw new ArgumentNullException("value");
+            set => helpText.Value = value ?? throw new ArgumentNullException(nameof(value));
         }
 
         /// <summary>
@@ -101,16 +93,8 @@ namespace CommandLine
         /// </summary>
         public string MetaValue
         {
-            get { return metaValue; }
-            set
-            {
-                if (value == null)
-                {
-                    throw new ArgumentNullException("value");
-                }
-
-                metaValue = value;
-            }
+            get => metaValue;
+            set => metaValue = value ?? throw new ArgumentNullException(nameof(value));
         }
 
         /// <summary>
@@ -127,12 +111,8 @@ namespace CommandLine
         /// </summary>
         public Type ResourceType
         {
-            get { return resourceType; }
-            set
-            {
-                resourceType =
-                helpText.ResourceType = value;
-            }
+            get => resourceType;
+            set => resourceType = helpText.ResourceType = value;
         }
     }
 }

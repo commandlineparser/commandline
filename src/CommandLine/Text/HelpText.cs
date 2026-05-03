@@ -16,11 +16,9 @@ using System.Text;
 namespace CommandLine.Text
 {
     /// <summary>
-    /// Provides means to format an help screen.
+    /// Provides means to format a help screen.
     /// You can assign it in place of a <see cref="System.String"/> instance.
     /// </summary>
-
-
 
     public struct ComparableOption
     {
@@ -101,17 +99,9 @@ namespace CommandLine.Text
         private const int TotalOptionPadding = OptionToHelpTextSeparatorWidth + OptionPrefixWidth;
         private readonly StringBuilder preOptionsHelp;
         private readonly StringBuilder postOptionsHelp;
-        private readonly SentenceBuilder sentenceBuilder;
-        private int maximumDisplayWidth;
         private string heading;
         private string copyright;
-        private bool additionalNewLineAfterOption;
         private StringBuilder optionsHelp;
-        private bool addDashesToOption;
-        private bool addEnumValuesToHelpText;
-        private bool autoHelp;
-        private bool autoVersion;
-        private bool addNewLineBetweenHelpSections;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CommandLine.Text.HelpText"/> class.
@@ -122,7 +112,7 @@ namespace CommandLine.Text
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="CommandLine.Text.HelpText"/> class 
+        /// Initializes a new instance of the <see cref="CommandLine.Text.HelpText"/> class
         /// specifying the sentence builder.
         /// </summary>
         /// <param name="sentenceBuilder">
@@ -137,7 +127,7 @@ namespace CommandLine.Text
         /// Initializes a new instance of the <see cref="CommandLine.Text.HelpText"/> class
         /// specifying heading string.
         /// </summary>
-        /// <param name="heading">An heading string or an instance of <see cref="CommandLine.Text.HeadingInfo"/>.</param>
+        /// <param name="heading">A heading string or an instance of <see cref="CommandLine.Text.HeadingInfo"/>.</param>
         /// <exception cref="System.ArgumentException">Thrown when parameter <paramref name="heading"/> is null or empty string.</exception>
         public HelpText(string heading)
             : this(SentenceBuilder.Create(), heading, string.Empty)
@@ -177,29 +167,29 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentNullException">Thrown when one or more parameters are null or empty strings.</exception>
         public HelpText(SentenceBuilder sentenceBuilder, string heading, string copyright)
         {
-            if (sentenceBuilder == null) throw new ArgumentNullException("sentenceBuilder");
-            if (heading == null) throw new ArgumentNullException("heading");
-            if (copyright == null) throw new ArgumentNullException("copyright");
+            if (sentenceBuilder == null) throw new ArgumentNullException(nameof(sentenceBuilder));
+            if (heading == null) throw new ArgumentNullException(nameof(heading));
+            if (copyright == null) throw new ArgumentNullException(nameof(copyright));
 
             preOptionsHelp = new StringBuilder(BuilderCapacity);
             postOptionsHelp = new StringBuilder(BuilderCapacity);
             try
             {
-                maximumDisplayWidth = Console.WindowWidth;
-                if (maximumDisplayWidth < 1)
+                MaximumDisplayWidth = Console.WindowWidth;
+                if (MaximumDisplayWidth < 1)
                 {
-                    maximumDisplayWidth = DefaultMaximumLength;
+                    MaximumDisplayWidth = DefaultMaximumLength;
                 }
             }
             catch (IOException)
             {
-                maximumDisplayWidth = DefaultMaximumLength;
+                MaximumDisplayWidth = DefaultMaximumLength;
             }
-            this.sentenceBuilder = sentenceBuilder;
+            this.SentenceBuilder = sentenceBuilder;
             this.heading = heading;
             this.copyright = copyright;
-            this.autoHelp = true;
-            this.autoVersion = true;
+            this.AutoHelp = true;
+            this.AutoVersion = true;
         }
 
         /// <summary>
@@ -208,13 +198,8 @@ namespace CommandLine.Text
         /// </summary>
         public string Heading
         {
-            get { return heading; }
-            set
-            {
-                if (value == null) throw new ArgumentNullException("value");
-
-                heading = value;
-            }
+            get => heading;
+            set => heading = value ?? throw new ArgumentNullException(nameof(value));
         }
 
         /// <summary>
@@ -223,87 +208,51 @@ namespace CommandLine.Text
         /// </summary>
         public string Copyright
         {
-            get { return copyright; }
-            set
-            {
-                if (value == null) throw new ArgumentNullException("value");
-
-                copyright = value;
-            }
+            get => copyright;
+            set => copyright = value ?? throw new ArgumentNullException(nameof(value));
         }
 
         /// <summary>
         /// Gets or sets the maximum width of the display.  This determines word wrap when displaying the text.
         /// </summary>
         /// <value>The maximum width of the display.</value>
-        public int MaximumDisplayWidth
-        {
-            get { return maximumDisplayWidth; }
-            set { maximumDisplayWidth = value; }
-        }
+        public int MaximumDisplayWidth { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the format of options should contain dashes.
         /// It modifies behavior of <see cref="AddOptions{T}(ParserResult{T})"/> method.
         /// </summary>
-        public bool AddDashesToOption
-        {
-            get { return addDashesToOption; }
-            set { addDashesToOption = value; }
-        }
+        public bool AddDashesToOption { get; set; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to add an additional line after the description of the specification.
+        /// Gets or sets a value indicating whether to add a line after the description of the specification.
         /// </summary>
-        public bool AdditionalNewLineAfterOption
-        {
-            get { return additionalNewLineAfterOption; }
-            set { additionalNewLineAfterOption = value; }
-        }
+        public bool AdditionalNewLineAfterOption { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether to add newlines between help sections.
         /// </summary>
-        public bool AddNewLineBetweenHelpSections
-        {
-            get { return addNewLineBetweenHelpSections; }
-            set { addNewLineBetweenHelpSections = value; }
-        }
+        public bool AddNewLineBetweenHelpSections { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether to add the values of an enum after the description of the specification.
         /// </summary>
-        public bool AddEnumValuesToHelpText
-        {
-            get { return addEnumValuesToHelpText; }
-            set { addEnumValuesToHelpText = value; }
-        }
+        public bool AddEnumValuesToHelpText { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether implicit option or verb 'help' should be supported.
         /// </summary>
-        public bool AutoHelp
-        {
-            get { return autoHelp; }
-            set { autoHelp = value; }
-        }
+        public bool AutoHelp { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether implicit option or verb 'version' should be supported.
         /// </summary>
-        public bool AutoVersion
-        {
-            get { return autoVersion; }
-            set { autoVersion = value; }
-        }
+        public bool AutoVersion { get; set; }
 
         /// <summary>
         /// Gets the <see cref="SentenceBuilder"/> instance specified in constructor.
         /// </summary>
-        public SentenceBuilder SentenceBuilder
-        {
-            get { return sentenceBuilder; }
-        }
+        public SentenceBuilder SentenceBuilder { get; }
 
         /// <summary>
         /// Creates a new instance of the <see cref="CommandLine.Text.HelpText"/> class using common defaults.
@@ -316,7 +265,7 @@ namespace CommandLine.Text
         /// <param name='onExample'>A delegate used to customize <see cref="CommandLine.Text.Example"/> model used to render text block of usage examples.</param>
         /// <param name="verbsIndex">If true the output style is consistent with verb commands (no dashes), otherwise it outputs options.</param>
         /// <param name="maxDisplayWidth">The maximum width of the display.</param>
-        /// <remarks>The parameter <paramref name="verbsIndex"/> is not ontly a metter of formatting, it controls whether to handle verbs or options.</remarks>
+        /// <remarks>The parameter <paramref name="verbsIndex"/> is not only a matter of formatting, it controls whether to handle verbs or options.</remarks>
         public static HelpText AutoBuild<T>(
             ParserResult<T> parserResult,
             Func<HelpText, HelpText> onError,
@@ -419,7 +368,7 @@ namespace CommandLine.Text
         public static HelpText AutoBuild<T>(ParserResult<T> parserResult, Func<HelpText, HelpText> onError, int maxDisplayWidth = DefaultMaximumLength)
         {
             if (parserResult.Tag != ParserResultType.NotParsed)
-                throw new ArgumentException("Excepting NotParsed<T> type.", "parserResult");
+                throw new ArgumentException("Excepting NotParsed<T> type.", nameof(parserResult));
 
             var errors = ((NotParsed<T>)parserResult).Errors;
 
@@ -455,8 +404,8 @@ namespace CommandLine.Text
         /// <param name="current">The <see cref="CommandLine.Text.HelpText"/> instance.</param>
         public static HelpText DefaultParsingErrorsHandler<T>(ParserResult<T> parserResult, HelpText current)
         {
-            if (parserResult == null) throw new ArgumentNullException("parserResult");
-            if (current == null) throw new ArgumentNullException("current");
+            if (parserResult == null) throw new ArgumentNullException(nameof(parserResult));
+            if (current == null) throw new ArgumentNullException(nameof(current));
 
             if (((NotParsed<T>)parserResult).Errors.OnlyMeaningfulOnes().Empty())
                 return current;
@@ -558,7 +507,7 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentNullException">Thrown when parameter <paramref name="result"/> is null.</exception>
         public HelpText AddOptions<T>(ParserResult<T> result)
         {
-            if (result == null) throw new ArgumentNullException("result");
+            if (result == null) throw new ArgumentNullException(nameof(result));
 
             return AddOptionsImpl(
                 GetSpecificationsFromType(result.TypeInfo.Current),
@@ -575,8 +524,8 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentOutOfRangeException">Thrown if <paramref name="types"/> array is empty.</exception>
         public HelpText AddVerbs(params Type[] types)
         {
-            if (types == null) throw new ArgumentNullException("types");
-            if (types.Length == 0) throw new ArgumentOutOfRangeException("types");
+            if (types == null) throw new ArgumentNullException(nameof(types));
+            if (types.Length == 0) throw new ArgumentOutOfRangeException(nameof(types));
 
             return AddOptionsImpl(
                 AdaptVerbsToSpecifications(types),
@@ -590,10 +539,10 @@ namespace CommandLine.Text
         /// </summary>
         /// <param name="maximumLength">The maximum length of the help screen.</param>
         /// <param name="result">A parsing computation result.</param>
-        /// <exception cref="System.ArgumentNullException">Thrown when parameter <paramref name="result"/> is null.</exception>    
+        /// <exception cref="System.ArgumentNullException">Thrown when parameter <paramref name="result"/> is null.</exception>
         public HelpText AddOptions<T>(int maximumLength, ParserResult<T> result)
         {
-            if (result == null) throw new ArgumentNullException("result");
+            if (result == null) throw new ArgumentNullException(nameof(result));
 
             return AddOptionsImpl(
                 GetSpecificationsFromType(result.TypeInfo.Current),
@@ -611,8 +560,8 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentOutOfRangeException">Thrown if <paramref name="types"/> array is empty.</exception>
         public HelpText AddVerbs(int maximumLength, params Type[] types)
         {
-            if (types == null) throw new ArgumentNullException("types");
-            if (types.Length == 0) throw new ArgumentOutOfRangeException("types");
+            if (types == null) throw new ArgumentNullException(nameof(types));
+            if (types.Length == 0) throw new ArgumentOutOfRangeException(nameof(types));
 
             return AddOptionsImpl(
                 AdaptVerbsToSpecifications(types),
@@ -654,7 +603,7 @@ namespace CommandLine.Text
             Func<IEnumerable<MutuallyExclusiveSetError>, string> formatMutuallyExclusiveSetErrors,
             int indent)
         {
-            if (parserResult == null) throw new ArgumentNullException("parserResult");
+            if (parserResult == null) throw new ArgumentNullException(nameof(parserResult));
 
             var meaningfulErrors =
                 ((NotParsed<T>)parserResult).Errors.OnlyMeaningfulOnes();
@@ -713,7 +662,7 @@ namespace CommandLine.Text
         /// <returns>Resulting formatted text.</returns>
         public static IEnumerable<string> RenderUsageTextAsLines<T>(ParserResult<T> parserResult, Func<Example, Example> mapperFunc)
         {
-            if (parserResult == null) throw new ArgumentNullException("parserResult");
+            if (parserResult == null) throw new ArgumentNullException(nameof(parserResult));
 
             var usage = GetUsageFromType(parserResult.TypeInfo.Current);
             if (usage.MatchNothing())
@@ -819,9 +768,9 @@ namespace CommandLine.Text
             var specs = type.GetSpecifications(Specification.FromProperty);
             var optionSpecs = specs
                 .OfType<OptionSpecification>();
-            if (autoHelp)
+            if (AutoHelp)
                 optionSpecs = optionSpecs.Concat(new[] { MakeHelpEntry() });
-            if (autoVersion)
+            if (AutoVersion)
                 optionSpecs = optionSpecs.Concat(new[] { MakeVersionEntry() });
             var valueSpecs = specs
                 .OfType<ValueSpecification>()
@@ -857,9 +806,9 @@ namespace CommandLine.Text
                                       verbTuple.Item1.IsDefault ? "(Default Verb) " + verbTuple.Item1.HelpText : verbTuple.Item1.HelpText,  //Default verb
                                       string.Empty,
                                       verbTuple.Item1.Hidden);
-            if (autoHelp)
+            if (AutoHelp)
                 optionSpecs = optionSpecs.Concat(new[] { MakeHelpEntry() });
-            if (autoVersion)
+            if (AutoVersion)
                 optionSpecs = optionSpecs.Concat(new[] { MakeVersionEntry() });
             return optionSpecs;
         }
@@ -912,7 +861,7 @@ namespace CommandLine.Text
                 string.Empty,
                 "help",
                 false,
-                sentenceBuilder.HelpCommandText(AddDashesToOption),
+                SentenceBuilder.HelpCommandText(AddDashesToOption),
                 string.Empty,
                 false);
         }
@@ -923,7 +872,7 @@ namespace CommandLine.Text
                 string.Empty,
                 "version",
                 false,
-                sentenceBuilder.VersionCommandText(AddDashesToOption),
+                SentenceBuilder.VersionCommandText(AddDashesToOption),
                 string.Empty,
                 false);
         }
@@ -968,7 +917,7 @@ namespace CommandLine.Text
 
             var optionHelpText = specification.HelpText;
 
-            if (addEnumValuesToHelpText && specification.EnumValues.Any())
+            if (AddEnumValuesToHelpText && specification.EnumValues.Any())
                 optionHelpText += " Valid values: " + string.Join(", ", specification.EnumValues);
 
             specification.DefaultValue.Do(
@@ -984,14 +933,14 @@ namespace CommandLine.Text
                 optionHelpText = "({0}: {1}) ".FormatInvariant(optionGroupWord, optionGroupSpecification.Group) + optionHelpText;
             }
 
-            //note that we need to indent trim the start of the string because it's going to be 
+            //note that we need to indent trim the start of the string because it's going to be
             //appended to an existing line that is as long as the indent-level
             var indented = TextWrapper.WrapAndIndentText(optionHelpText, maxLength + TotalOptionPadding, widthOfHelpText).TrimStart();
 
             optionsHelp
                 .Append(indented)
                 .Append(Environment.NewLine)
-                .AppendWhen(additionalNewLineAfterOption, Environment.NewLine);
+                .AppendWhen(AdditionalNewLineAfterOption, Environment.NewLine);
 
             return this;
         }
@@ -1003,14 +952,14 @@ namespace CommandLine.Text
                     .MapIf(
                         specification.ShortName.Length > 0,
                         it => it
-                            .AppendWhen(addDashesToOption, '-')
+                            .AppendWhen(AddDashesToOption, '-')
                             .AppendFormat("{0}", specification.ShortName)
                             .AppendFormatWhen(specification.MetaValue.Length > 0, " {0}", specification.MetaValue)
                             .AppendWhen(specification.LongName.Length > 0, ", "))
                     .MapIf(
                         specification.LongName.Length > 0,
                         it => it
-                            .AppendWhen(addDashesToOption, "--")
+                            .AppendWhen(AddDashesToOption, "--")
                             .AppendFormat("{0}", specification.LongName)
                             .AppendFormatWhen(specification.MetaValue.Length > 0, "={0}", specification.MetaValue))
                     .ToString();
@@ -1128,8 +1077,5 @@ namespace CommandLine.Text
                 ? builder.ToString(0, builder.Length - 1)
                 : string.Empty;
         }
-
-
-
     }
 }

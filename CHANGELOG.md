@@ -3,6 +3,34 @@ All notable changes to this project will be documented in this file.
 
 CommandLineParser project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.6] 2026-03-25
+- helptext sorts Verbs alphabetically if no verb provided
+
+## [2.9.5] 2026-03-17
+
+###
+- got rid of the rest of the F# support
+- lots of ReSharper fixes
+
+## [2.9.4] 2026-03-17
+
+###
+- Lots of little ReSharper fixes
+- Ripped out most of the F# support
+
+## [2.9.3-unixwiz]
+
+###
+- Updated frameworks, went from "netstandard2.0;net40;net45;net461" to "net8.0".
+- Deleted LangVersion = 8.0 (way too old)
+
+## [2.9.2-unixwiz]
+
+###
+- First Unixwiz private build
+- Ensured that OptionAttribute and ValueAttribute classes are not sealed.
+- Started mucking w/ the package version stuff
+
 ## [2.9.0-preview2] 
 
 ### Added

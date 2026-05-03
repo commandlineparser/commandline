@@ -1,7 +1,6 @@
 ﻿// Copyright 2005-2015 Giacomo Stelluti Scala & Contributors. All rights reserved. See License.md in the project root for license information.
 
 using System;
-using System.Collections.Generic;
 
 namespace CommandLine
 {
@@ -48,12 +47,12 @@ namespace CommandLine
         }
 
         /// <summary>
-        /// Gets or sets a short description of this command line option. Usually a sentence summary. 
+        /// Gets or sets a short description of this command line option. Usually a sentence summary.
         /// </summary>
         public string HelpText
         {
             get => helpText.Value ?? string.Empty;
-            set => helpText.Value = value ?? throw new ArgumentNullException("value");
+            set => helpText.Value = value ?? throw new ArgumentNullException(nameof(value));
         }
         /// <summary>
         /// Gets or sets the <see cref="System.Type"/> that contains the resources for <see cref="HelpText"/>.

@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text;
 using LinqEnumerable = System.Linq.Enumerable;
 
+// ReSharper disable once CheckNamespace
 namespace CSharpx
 {
 #if !CSX_ENUM_INTERNAL
@@ -47,12 +48,11 @@ namespace CSharpx
         private static IEnumerable<TSource> AssertCountImpl<TSource>(IEnumerable<TSource> source,
             int count, Func<int, int, Exception> errorSelector)
         {
-            var collection = source as ICollection<TSource>; // Optimization for collections
-            if (collection != null)
+            if (source is ICollection<TSource> collection) // Optimization for collections
             {
                 if (collection.Count != count) {
                     throw errorSelector(collection.Count.CompareTo(count), count);
-                }   
+                }
                 return source;
             }
 
@@ -156,8 +156,8 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns a sequence of <see cref="KeyValuePair{TKey,TValue}"/> 
-        /// where the key is the zero-based index of the value in the source 
+        /// Returns a sequence of <see cref="KeyValuePair{TKey,TValue}"/>
+        /// where the key is the zero-based index of the value in the source
         /// sequence.
         /// </summary>
         public static IEnumerable<KeyValuePair<int, TSource>> Index<TSource>(this IEnumerable<TSource> source)
@@ -166,7 +166,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns a sequence of <see cref="KeyValuePair{TKey,TValue}"/> 
+        /// Returns a sequence of <see cref="KeyValuePair{TKey,TValue}"/>
         /// where the key is the index of the value in the source sequence.
         /// An additional parameter specifies the starting index.
         /// </summary>
@@ -176,7 +176,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns the result of applying a function to a sequence of 
+        /// Returns the result of applying a function to a sequence of
         /// 1 element.
         /// </summary>
         public static TResult Fold<T, TResult>(this IEnumerable<T> source, Func<T, TResult> folder)
@@ -185,7 +185,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns the result of applying a function to a sequence of 
+        /// Returns the result of applying a function to a sequence of
         /// 2 elements.
         /// </summary>
         public static TResult Fold<T, TResult>(this IEnumerable<T> source, Func<T, T, TResult> folder)
@@ -194,7 +194,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns the result of applying a function to a sequence of 
+        /// Returns the result of applying a function to a sequence of
         /// 3 elements.
         /// </summary>
         public static TResult Fold<T, TResult>(this IEnumerable<T> source, Func<T, T, T, TResult> folder)
@@ -203,7 +203,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns the result of applying a function to a sequence of 
+        /// Returns the result of applying a function to a sequence of
         /// 4 elements.
         /// </summary>
         public static TResult Fold<T, TResult>(this IEnumerable<T> source, Func<T, T, T, T, TResult> folder)
@@ -265,10 +265,10 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Returns a sequence resulting from applying a function to each 
-        /// element in the source sequence and its 
-        /// predecessor, with the exception of the first element which is 
-        /// only returned as the predecessor of the second element.
+        /// Returns a sequence resulting from applying a function to each
+        /// element in the source sequence and its /predecessor, except
+        /// the first element which is /only returned as the
+        /// predecessor of the second element.
         /// </summary>
         public static IEnumerable<TResult> Pairwise<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, TSource, TResult> resultSelector)
         {
@@ -297,7 +297,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Creates a delimited string from a sequence of values. The 
+        /// Creates a delimited string from a sequence of values. The
         /// delimiter used depends on the current culture of the executing thread.
         /// </summary>
         public static string ToDelimitedString<TSource>(this IEnumerable<TSource> source)
@@ -384,14 +384,9 @@ namespace CSharpx
             return new MaterializedEnumerable<T>(source);
         }
 
-        private class MaterializedEnumerable<T> : IEnumerable<T>
+        private class MaterializedEnumerable<T>(IEnumerable<T> enumerable) : IEnumerable<T>
         {
-            private readonly ICollection<T> inner;
-
-            public MaterializedEnumerable(IEnumerable<T> enumerable)
-            {
-                inner = enumerable as ICollection<T> ?? enumerable.ToArray();
-            }
+            private readonly ICollection<T> inner = enumerable as ICollection<T> ?? enumerable.ToArray();
 
             public IEnumerator<T> GetEnumerator()
             {
@@ -418,7 +413,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Takes an element and a sequence and `intersperses' that element between its elements.
+        /// Takes an element and a sequence and "intersperses" that element between its elements.
         /// </summary>
         public static IEnumerable<T> Intersperse<T>(this IEnumerable<T> source, T element)
         {
@@ -447,7 +442,7 @@ namespace CSharpx
         }
 
         /// <summary>
-        /// Reduces a sequence of strings to a sequence of parts, splitted by space,
+        /// Reduces a sequence of strings to a sequence of parts, split by space,
         /// of each original string.
         /// </summary>
         public static IEnumerable<string> FlattenOnce(this IEnumerable<string> source)

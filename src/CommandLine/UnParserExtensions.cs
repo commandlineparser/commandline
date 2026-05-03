@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using CommandLine.Core;
@@ -27,8 +26,8 @@ namespace CommandLine
         /// </summary>
         public bool PreferShortName
         {
-            get { return preferShortName; }
-            set { PopsicleSetter.Set(Consumed, ref preferShortName, value); }
+            get => preferShortName;
+            set => PopsicleSetter.Set(Consumed, ref preferShortName, value);
         }
 
         /// <summary>
@@ -36,8 +35,8 @@ namespace CommandLine
         /// </summary>
         public bool GroupSwitches
         {
-            get { return groupSwitches; }
-            set { PopsicleSetter.Set(Consumed, ref groupSwitches, value); }
+            get => groupSwitches;
+            set => PopsicleSetter.Set(Consumed, ref groupSwitches, value);
         }
 
         /// <summary>
@@ -45,8 +44,8 @@ namespace CommandLine
         /// </summary>
         public bool UseEqualToken
         {
-            get { return useEqualToken; }
-            set { PopsicleSetter.Set(Consumed, ref useEqualToken, value); }
+            get => useEqualToken;
+            set => PopsicleSetter.Set(Consumed, ref useEqualToken, value);
         }
 
         /// <summary>
@@ -54,21 +53,21 @@ namespace CommandLine
         /// </summary>
         public bool ShowHidden
         {
-            get { return showHidden; }
-            set { PopsicleSetter.Set(Consumed, ref showHidden, value); }
+            get => showHidden;
+            set => PopsicleSetter.Set(Consumed, ref showHidden, value);
         }
         /// <summary>
         /// Gets or sets a value indicating whether unparsing process shall skip options with DefaultValue.
         /// </summary>
         public bool SkipDefault
         {
-            get { return skipDefault; }
-            set { PopsicleSetter.Set(Consumed, ref skipDefault, value); }
+            get => skipDefault;
+            set => PopsicleSetter.Set(Consumed, ref skipDefault, value);
         }
         /// <summary>
         /// Factory method that creates an instance of <see cref="CommandLine.UnParserSettings"/> with GroupSwitches set to true.
         /// </summary>
-        /// <returns>A properly initalized <see cref="CommandLine.UnParserSettings"/> instance.</returns>
+        /// <returns>A properly initialized <see cref="CommandLine.UnParserSettings"/> instance.</returns>
         public static UnParserSettings WithGroupSwitchesOnly()
         {
             return new UnParserSettings { GroupSwitches = true };
@@ -77,7 +76,7 @@ namespace CommandLine
         /// <summary>
         /// Factory method that creates an instance of <see cref="CommandLine.UnParserSettings"/> with UseEqualToken set to true.
         /// </summary>
-        /// <returns>A properly initalized <see cref="CommandLine.UnParserSettings"/> instance.</returns>
+        /// <returns>A properly initialized <see cref="CommandLine.UnParserSettings"/> instance.</returns>
         public static UnParserSettings WithUseEqualTokenOnly()
         {
             return new UnParserSettings { UseEqualToken = true };
@@ -92,7 +91,7 @@ namespace CommandLine
     public static class UnParserExtensions
     {
         /// <summary>
-        /// Format a command line argument string from a parsed instance. 
+        /// Format a command line argument string from a parsed instance.
         /// </summary>
         /// <typeparam name="T">Type of <paramref name="options"/>.</typeparam>
         /// <param name="parser">Parser instance.</param>
@@ -104,7 +103,7 @@ namespace CommandLine
         }
 
         /// <summary>
-        /// Format a command line argument string from a parsed instance in the form of string[]. 
+        /// Format a command line argument string from a parsed instance in the form of string[].
         /// </summary>
         /// <typeparam name="T">Type of <paramref name="options"/>.</typeparam>
         /// <param name="parser">Parser instance.</param>
@@ -116,17 +115,17 @@ namespace CommandLine
         }
 
         /// <summary>
-        /// Format a command line argument string from a parsed instance. 
+        /// Format a command line argument string from a parsed instance.
         /// </summary>
         /// <typeparam name="T">Type of <paramref name="options"/>.</typeparam>
         /// <param name="parser">Parser instance.</param>
         /// <param name="options">A parsed (or manually correctly constructed instance).</param>
         /// <param name="configuration">The <see cref="Action{UnParserSettings}"/> lambda used to configure
-        /// aspects and behaviors of the unparsersing process.</param>
+        /// aspects and behaviors of the unparser-ing process.</param>
         /// <returns>A string with command line arguments.</returns>
         public static string FormatCommandLine<T>(this Parser parser, T options, Action<UnParserSettings> configuration)
         {
-            if (options == null) throw new ArgumentNullException("options");
+            if (options == null) throw new ArgumentNullException(nameof(options));
 
             var settings = new UnParserSettings();
             configuration(settings);
@@ -201,13 +200,13 @@ namespace CommandLine
                 .ToString().TrimEnd(' ');
         }
         /// <summary>
-        /// Format a command line argument string[] from a parsed instance. 
+        /// Format a command line argument string[] from a parsed instance.
         /// </summary>
         /// <typeparam name="T">Type of <paramref name="options"/>.</typeparam>
         /// <param name="parser">Parser instance.</param>
         /// <param name="options">A parsed (or manually correctly constructed instance).</param>
         /// <param name="configuration">The <see cref="Action{UnParserSettings}"/> lambda used to configure
-        /// aspects and behaviors of the unparsersing process.</param>
+        /// aspects and behaviors of the unparser-ing process.</param>
         /// <returns>A string[] with command line arguments.</returns>
         public static string[] FormatCommandLineArgs<T>(this Parser parser, T options, Action<UnParserSettings> configuration)
         {
@@ -222,7 +221,7 @@ namespace CommandLine
                     builder.Append(FormatWithQuotesIfString(value));
                     break;
                 case TargetType.Sequence:
-                    var sep = spec.SeperatorOrSpace();
+                    var sep = spec.SeparatorOrSpace();
                     Func<object, object> format = v
                         => sep == ' ' ? FormatWithQuotesIfString(v) : v;
                     var e = ((IEnumerable)value).GetEnumerator();
@@ -248,7 +247,7 @@ namespace CommandLine
                         ? "\"".JoinTo(doubQt(v), "\"") : v, value);
         }
 
-        private static char SeperatorOrSpace(this Specification spec)
+        private static char SeparatorOrSpace(this Specification spec)
         {
             return (spec as OptionSpecification).ToMaybe()
                 .MapValueOrDefault(o => o.Separator != '\0' ? o.Separator : ' ', ' ');
@@ -264,7 +263,7 @@ namespace CommandLine
 
         private static string FormatName(this OptionSpecification optionSpec, object value, UnParserSettings settings)
         {
-            // Have a long name and short name not preferred? Go with long! 
+            // Have a long name and short name not preferred? Go with long!
             // No short name? Has to be long!
             var longName = (optionSpec.LongName.Length > 0 && !settings.PreferShortName)
                          || optionSpec.ShortName.Length == 0;
@@ -280,14 +279,6 @@ namespace CommandLine
 
         private static object NormalizeValue(this object value)
         {
-#if !SKIP_FSHARP
-            if (value != null
-                && ReflectionHelper.IsFSharpOptionType(value.GetType())
-                && FSharpOptionHelper.IsSome(value))
-            {
-                return FSharpOptionHelper.ValueOf(value);
-            }
-#endif
             return value;
         }
 
@@ -298,9 +289,6 @@ namespace CommandLine
             if (skipDefault && value.Equals(specification.DefaultValue.FromJust())) return true;
             if (Nullable.GetUnderlyingType(specification.ConversionType) != null) return false; //nullable
 
-#if !SKIP_FSHARP
-            if (ReflectionHelper.IsFSharpOptionType(value.GetType()) && !FSharpOptionHelper.IsSome(value)) return true;
-#endif
             if (value is ValueType && value.Equals(value.GetType().GetDefaultValue())) return true;
             if (value is string && ((string)value).Length == 0) return true;
             if (value is IEnumerable && !((IEnumerable)value).GetEnumerator().MoveNext()) return true;

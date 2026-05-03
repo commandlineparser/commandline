@@ -1,6 +1,7 @@
 ﻿using System;
 using Xunit;
 
+// ReSharper disable once CheckNamespace
 namespace CommandLine.Tests
 {
 	//Test localization of VerbAttribute
@@ -16,7 +17,7 @@ namespace CommandLine.Tests
         {
             TestVerbAttribute verbAttribute = new TestVerbAttribute
             {
-                HelpText = helpText, 
+                HelpText = helpText,
                 ResourceType = resourceType
             };
 
@@ -32,7 +33,7 @@ namespace CommandLine.Tests
         {
             TestVerbAttribute verbAttribute = new TestVerbAttribute
             {
-                HelpText = helpText, 
+                HelpText = helpText,
                 ResourceType = resourceType
             };
 

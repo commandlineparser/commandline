@@ -25,7 +25,6 @@ namespace CommandLine
         private bool autoVersion;
         private CultureInfo parsingCulture;
         private Maybe<bool> enableDashDash;
-        private int maximumDisplayWidth;
         private Maybe<bool> allowMultiInstance;
         private bool getoptMode;
         private Maybe<bool> posixlyCorrect;
@@ -40,7 +39,7 @@ namespace CommandLine
             autoHelp = true;
             autoVersion = true;
             parsingCulture = CultureInfo.InvariantCulture;
-            maximumDisplayWidth = GetWindowWidth();
+            MaximumDisplayWidth = GetWindowWidth();
             getoptMode = false;
             enableDashDash = Maybe.Nothing<bool>();
             allowMultiInstance = Maybe.Nothing<bool>();
@@ -61,7 +60,7 @@ namespace CommandLine
                 {
                     width = DefaultMaximumLength;
                 }
-            }           
+            }
             catch (Exception e) when (e is IOException || e is PlatformNotSupportedException || e is ArgumentOutOfRangeException)
             {
                width = DefaultMaximumLength;
@@ -78,24 +77,24 @@ namespace CommandLine
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether perform case sensitive comparisons.
+        /// Gets or sets a value indicating whether perform case-sensitive comparisons.
         /// Note that case insensitivity only applies to <i>parameters</i>, not the values
         /// assigned to them (for example, enum parsing).
         /// </summary>
         public bool CaseSensitive
         {
-            get { return caseSensitive; }
-            set { PopsicleSetter.Set(Consumed, ref caseSensitive, value); }
+            get => caseSensitive;
+            set => PopsicleSetter.Set(Consumed, ref caseSensitive, value);
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether perform case sensitive comparisons of <i>values</i>.
+        /// Gets or sets a value indicating whether perform case-sensitive comparisons of <i>values</i>.
         /// Note that case insensitivity only applies to <i>values</i>, not the parameters.
         /// </summary>
         public bool CaseInsensitiveEnumValues
         {
-            get { return caseInsensitiveEnumValues; }
-            set { PopsicleSetter.Set(Consumed, ref caseInsensitiveEnumValues, value); }
+            get => caseInsensitiveEnumValues;
+            set => PopsicleSetter.Set(Consumed, ref caseInsensitiveEnumValues, value);
         }
 
         /// <summary>
@@ -106,12 +105,12 @@ namespace CommandLine
         /// </remarks>
         public CultureInfo ParsingCulture
         {
-            get { return parsingCulture; }
+            get => parsingCulture;
             set
             {
-                if (value == null) throw new ArgumentNullException("value");
+                if (value == null) throw new ArgumentNullException(nameof(value));
 
-                PopsicleSetter.Set(Consumed, ref parsingCulture, value); 
+                PopsicleSetter.Set(Consumed, ref parsingCulture, value);
             }
         }
 
@@ -124,13 +123,13 @@ namespace CommandLine
         /// </remarks>
         public TextWriter HelpWriter
         {
-            get { return helpWriter; }
-            set { PopsicleSetter.Set(Consumed, ref helpWriter, value); }
+            get => helpWriter;
+            set => PopsicleSetter.Set(Consumed, ref helpWriter, value);
         }
 
         /// <summary>
         /// Gets or sets a value indicating whether the parser shall move on to the next argument and ignore the given argument if it
-        /// encounter an unknown arguments
+        /// encounters an unknown arguments
         /// </summary>
         /// <value>
         /// <c>true</c> to allow parsing the arguments with different class options that do not have all the arguments.
@@ -141,8 +140,8 @@ namespace CommandLine
         /// </remarks>
         public bool IgnoreUnknownArguments
         {
-            get { return ignoreUnknownArguments; }
-            set { PopsicleSetter.Set(Consumed, ref ignoreUnknownArguments, value); }
+            get => ignoreUnknownArguments;
+            set => PopsicleSetter.Set(Consumed, ref ignoreUnknownArguments, value);
         }
 
         /// <summary>
@@ -150,8 +149,8 @@ namespace CommandLine
         /// </summary>
         public bool AutoHelp
         {
-            get { return autoHelp; }
-            set { PopsicleSetter.Set(Consumed, ref autoHelp, value); }
+            get => autoHelp;
+            set => PopsicleSetter.Set(Consumed, ref autoHelp, value);
         }
 
         /// <summary>
@@ -159,8 +158,8 @@ namespace CommandLine
         /// </summary>
         public bool AutoVersion
         {
-            get { return autoVersion; }
-            set { PopsicleSetter.Set(Consumed, ref autoVersion, value); }
+            get => autoVersion;
+            set => PopsicleSetter.Set(Consumed, ref autoVersion, value);
         }
 
         /// <summary>
@@ -177,11 +176,7 @@ namespace CommandLine
         /// <summary>
         /// Gets or sets the maximum width of the display.  This determines word wrap when displaying the text.
         /// </summary>
-        public int MaximumDisplayWidth
-        {
-            get { return maximumDisplayWidth; }
-            set { maximumDisplayWidth = value; }
-        }
+        public int MaximumDisplayWidth { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether options are allowed to be specified multiple times.
@@ -212,15 +207,10 @@ namespace CommandLine
             set => PopsicleSetter.Set(Consumed, ref posixlyCorrect, Maybe.Just(value));
         }
 
-        internal StringComparer NameComparer
-        {
-            get
-            {
-                return CaseSensitive
-                    ? StringComparer.Ordinal
-                    : StringComparer.OrdinalIgnoreCase;
-            }
-        }
+        internal StringComparer NameComparer =>
+            CaseSensitive
+                ? StringComparer.Ordinal
+                : StringComparer.OrdinalIgnoreCase;
 
         internal bool Consumed { get; set; }
 

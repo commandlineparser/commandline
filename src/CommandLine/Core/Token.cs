@@ -6,17 +6,8 @@ namespace CommandLine.Core
 {
     enum TokenType { Name, Value }
 
-    abstract class Token
+    abstract class Token(TokenType tag, string text)
     {
-        private readonly TokenType tag;
-        private readonly string text;
-
-        protected Token(TokenType tag, string text)
-        {
-            this.tag = tag;
-            this.text = text;
-        }
-
         public static Token Name(string text)
         {
             return new Name(text);
@@ -42,28 +33,16 @@ namespace CommandLine.Core
             return new Value(text, false, false, true);
         }
 
-        public TokenType Tag
-        {
-            get { return tag; }
-        }
+        public TokenType Tag { get; } = tag;
 
-        public string Text
-        {
-            get { return text; }
-        }
+        public string Text { get; } = text;
     }
 
-    class Name : Token, IEquatable<Name>
+    class Name(string text) : Token(TokenType.Name, text), IEquatable<Name>
     {
-        public Name(string text)
-            : base(TokenType.Name, text)
-        {
-        }
-
         public override bool Equals(object obj)
         {
-            var other = obj as Name;
-            if (other != null)
+            if (obj is Name other)
             {
                 return Equals(other);
             }
@@ -89,10 +68,6 @@ namespace CommandLine.Core
 
     class Value : Token, IEquatable<Value>
     {
-        private readonly bool explicitlyAssigned;
-        private readonly bool forced;
-        private readonly bool fromSeparator;
-
         public Value(string text)
             : this(text, false, false, false)
         {
@@ -106,39 +81,29 @@ namespace CommandLine.Core
         public Value(string text, bool explicitlyAssigned, bool forced, bool fromSeparator)
             : base(TokenType.Value, text)
         {
-            this.explicitlyAssigned = explicitlyAssigned;
-            this.forced = forced;
-            this.fromSeparator = fromSeparator;
+            this.ExplicitlyAssigned = explicitlyAssigned;
+            this.Forced = forced;
+            this.FromSeparator = fromSeparator;
         }
 
         /// <summary>
         /// Whether this value came from a long option with "=" separating the name from the value
         /// </summary>
-        public bool ExplicitlyAssigned
-        {
-            get { return explicitlyAssigned; }
-        }
+        public bool ExplicitlyAssigned { get; }
 
         /// <summary>
         /// Whether this value came from a sequence specified with a separator (e.g., "--files a.txt,b.txt,c.txt")
         /// </summary>
-        public bool FromSeparator
-        {
-            get { return fromSeparator; }
-        }
+        public bool FromSeparator { get; }
 
         /// <summary>
         /// Whether this value came from args after the -- separator (when EnableDashDash = true)
         /// </summary>
-        public bool Forced
-        {
-            get { return forced; }
-        }
+        public bool Forced { get; }
 
         public override bool Equals(object obj)
         {
-            var other = obj as Value;
-            if (other != null)
+            if (obj is Value other)
             {
                 return Equals(other);
             }

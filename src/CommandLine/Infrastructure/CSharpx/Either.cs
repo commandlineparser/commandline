@@ -3,6 +3,7 @@
 
 using System;
 
+// ReSharper disable once CheckNamespace
 namespace CSharpx
 {
     #region Either Type
@@ -16,7 +17,7 @@ namespace CSharpx
         /// </summary>
         Left,
         /// <summary>
-        /// Sccessful computation case.
+        /// Successful computation case.
         /// </summary>
         Right
     }
@@ -24,19 +25,9 @@ namespace CSharpx
 #if !CSX_EITHER_INTERNAL
     public
 #endif
-    abstract class Either<TLeft, TRight>
+    abstract class Either<TLeft, TRight>(EitherType tag)
     {
-        private readonly EitherType tag;
-
-        protected Either(EitherType tag)
-        {
-            this.tag = tag;
-        }
-
-        public EitherType Tag
-        {
-            get { return this.tag; }
-        }
+        public EitherType Tag { get; } = tag;
 
         #region Basic Match Methods
         public bool MatchLeft(out TLeft value)
@@ -58,18 +49,13 @@ namespace CSharpx
 #endif
     sealed class Left<TLeft, TRight> : Either<TLeft, TRight>
     {
-        private readonly TLeft value;
-
         internal Left(TLeft value)
             : base(EitherType.Left)
         {
-            this.value = value;
+            this.Value = value;
         }
 
-        public TLeft Value
-        {
-            get { return value; }
-        }
+        public TLeft Value { get; }
     }
 
 #if !CSX_EITHER_INTERNAL
@@ -77,18 +63,13 @@ namespace CSharpx
 #endif
     sealed class Right<TLeft, TRight> : Either<TLeft, TRight>
     {
-        private readonly TRight value;
-
         internal Right(TRight value)
             : base(EitherType.Right)
         {
-            this.value = value;
+            Value = value;
         }
 
-        public TRight Value
-        {
-            get { return value; }
-        }
+        public TRight Value { get; }
     }
     #endregion
 
@@ -131,8 +112,7 @@ namespace CSharpx
         /// </summary>
         public static Either<TLeft, TResult> Bind<TLeft, TRight, TResult>(Either<TLeft, TRight> either, Func<TRight, Either<TLeft, TResult>> func)
         {
-            TRight right;
-            if (either.MatchRight(out right)) {
+            if (either.MatchRight(out var right)) {
                 return func(right);
             }
             return Either.Left<TLeft, TResult>(either.GetLeft());
@@ -141,12 +121,11 @@ namespace CSharpx
 
         #region Functor
         /// <summary>
-        /// Transforms a Either's right value by using a specified mapping function.
+        /// Transforms an Either's right value by using a specified mapping function.
         /// </summary>
         public static Either<TLeft, TResult> Map<TLeft, TRight, TResult>(Either<TLeft, TRight> either, Func<TRight, TResult> func)
         {
-            TRight right;
-            if (either.MatchRight(out right)) {
+            if (either.MatchRight(out var right)) {
                 return Either.Right<TLeft, TResult>(func(right));
             }
             return Either.Left<TLeft, TResult>(either.GetLeft());
@@ -155,13 +134,12 @@ namespace CSharpx
 
         #region Bifunctor
         /// <summary>
-        /// Maps both parts of a Either type. Applies the first function if Either is Left.
-        /// Otherwise applies the second function.
+        /// Maps both parts of an Either type. Applies the first function if Either is Left.
+        /// Otherwise, applies the second function.
         /// </summary>
         public static Either<TLeft1, TRight1> Bimap<TLeft, TRight, TLeft1, TRight1>(Either<TLeft, TRight> either, Func<TLeft, TLeft1> mapLeft, Func<TRight, TRight1> mapRight)
         {
-            TRight right;
-            if (either.MatchRight(out right)) {
+            if (either.MatchRight(out var right)) {
                 return Either.Right<TLeft1, TRight1>(mapRight(right));
             }
             return Either.Left<TLeft1, TRight1>(mapLeft(either.GetLeft()));
@@ -187,37 +165,34 @@ namespace CSharpx
         #endregion
 
         /// <summary>
-        /// Returns a Either Right or fail with an exception.
+        /// Returns an Either Right or fail with an exception.
         /// </summary>
         public static TRight GetOrFail<TLeft, TRight>(Either<TLeft, TRight> either)
         {
-            TRight value;
-            if (either.MatchRight(out value)) {
+            if (either.MatchRight(out var value)) {
                 return value;
             }
             throw new ArgumentException(nameof(either), string.Format("The either value was Left {0}", either));
         }
 
         /// <summary>
-        /// Returns a Either Left or a defualt value.
+        /// Returns an Either Left or a default value.
         /// </summary>
         public static TLeft GetLeftOrDefault<TLeft, TRight>(Either<TLeft, TRight> either, TLeft @default)
         {
-            TLeft value;
-            return either.MatchLeft(out value) ? value : @default;
+            return either.MatchLeft(out var value) ? value : @default;
         }
 
         /// <summary>
-        /// Returns a Either Right or a defualt value.
+        /// Returns an Either Right or a default value.
         /// </summary>
         public static TRight GetRightOrDefault<TLeft, TRight>(Either<TLeft, TRight> either, TRight @default)
         {
-            TRight value;
-            return either.MatchRight(out value) ? value : @default;
+            return either.MatchRight(out var value) ? value : @default;
         }
 
         /// <summary>
-        /// Wraps a function, encapsulates any exception thrown within to a Either.
+        /// Wraps a function, encapsulates any exception thrown within to an Either.
         /// </summary>
         public static Either<Exception, TRight> Try<TRight>(Func<TRight> func)
         {
@@ -262,8 +237,7 @@ namespace CSharpx
         #region Alternative Match Methods
         public static void Match<TLeft, TRight>(this Either<TLeft, TRight> either, Action<TLeft> ifLeft, Action<TRight> ifRight)
         {
-            TLeft left;
-            if (either.MatchLeft(out left)) {
+            if (either.MatchLeft(out var left)) {
                 ifLeft(left);
                 return;
             }

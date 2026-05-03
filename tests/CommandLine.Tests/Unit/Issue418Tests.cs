@@ -17,15 +17,15 @@ namespace CommandLine.Tests.Unit
             var help = new StringWriter();
             var sut = new Parser(config => config.HelpWriter = help);
 
-            // Exercize system
+            // Exercise system
             sut.ParseArguments<Simple_Options>(new[] { "--version" });
-            var result = help.ToString();           
+            var result = help.ToString();
             // Verify outcome
-            var lines = result.ToNotEmptyLines();  
+            var lines = result.ToNotEmptyLines();
             result.Length.Should().BeGreaterThan(0);			
             result.Should().EndWith(Environment.NewLine);
             result.ToNotEmptyLines().Length.Should().Be(1);
-           
+
             // Teardown
         }
 	}

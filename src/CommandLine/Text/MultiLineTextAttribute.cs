@@ -74,17 +74,11 @@ namespace CommandLine.Text
         /// <param name="line5">The fifth line of text.</param>
         protected MultilineTextAttribute(string line1, string line2, string line3, string line4, string line5)
         {
-            if (line1 == null) throw new ArgumentException("line1");
-            if (line2 == null) throw new ArgumentException("line2");
-            if (line3 == null) throw new ArgumentException("line3");
-            if (line4 == null) throw new ArgumentException("line4");
-            if (line5 == null) throw new ArgumentException("line5");
-            
-            this.line1 = line1;
-            this.line2 = line2;
-            this.line3 = line3;
-            this.line4 = line4;
-            this.line5 = line5;
+            this.line1 = line1 ?? throw new ArgumentException(nameof(line1));
+            this.line2 = line2 ?? throw new ArgumentException(nameof(line2));
+            this.line3 = line3 ?? throw new ArgumentException(nameof(line3));
+            this.line4 = line4 ?? throw new ArgumentException(nameof(line4));
+            this.line5 = line5 ?? throw new ArgumentException(nameof(line5));
         }
 
         /// <summary>
@@ -110,42 +104,27 @@ namespace CommandLine.Text
         /// <summary>
         /// Gets the first line of text.
         /// </summary>
-        public string Line1
-        {
-            get { return line1; }
-        }
+        public string Line1 => line1;
 
         /// <summary>
         /// Gets the second line of text.
         /// </summary>
-        public string Line2
-        {
-            get { return line2; }
-        }
+        public string Line2 => line2;
 
         /// <summary>
         /// Gets third line of text.
         /// </summary>
-        public string Line3
-        {
-            get { return line3; }
-        }
+        public string Line3 => line3;
 
         /// <summary>
         /// Gets the fourth line of text.
         /// </summary>
-        public string Line4
-        {
-            get { return line4; }
-        }
+        public string Line4 => line4;
 
         /// <summary>
         /// Gets the fifth line of text.
         /// </summary>
-        public string Line5
-        {
-            get { return line5; }
-        }
+        public string Line5 => line5;
 
         internal HelpText AddToHelpText(HelpText helpText, Func<string, HelpText> func)
         {
@@ -155,7 +134,7 @@ namespace CommandLine.Text
 
         internal HelpText AddToHelpText(HelpText helpText, bool before)
         {
-            // before flag only distinguishes which action is called, 
+            // before flag only distinguishes which action is called,
             // so refactor common code and call with appropriate func
             return before
                 ? AddToHelpText(helpText, helpText.AddPreOptionsLine)

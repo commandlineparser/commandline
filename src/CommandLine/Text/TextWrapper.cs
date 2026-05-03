@@ -9,34 +9,33 @@ namespace CommandLine.Text
     /// <summary>
     /// A utility class to word-wrap and indent blocks of text
     /// </summary>
-    public class TextWrapper
+    public class TextWrapper(string input)
     {
-        private string[] lines;
-        public TextWrapper(string input)
-        {
-            //start by splitting at newlines and then reinserting the newline as a separate word
-            //Note that on the input side, we can't assume the line-break style at run time so we have to
-            //be able to handle both.  We can't use Environment.NewLine because that changes at
-            //_runtime_ and may not match the line-break style that was compiled in
-            lines = input
-                .Replace("\r","")
-                .Split(new[] {'\n'}, StringSplitOptions.None);
-        }
+        private static readonly char[] delims = ['\n'];
+
+        private string[] lines = input
+            .Replace("\r","")
+            .Split(delims, StringSplitOptions.None);
+
+        //start by splitting at newlines and then reinserting the newline as a separate word
+        //Note that on the input side, we can't assume the line-break style at run time so we have to
+        //be able to handle both.  We can't use Environment.NewLine because that changes at
+        //_runtime_ and may not match the line-break style that was compiled in
 
         /// <summary>
         /// Splits a string into a words and performs wrapping while also preserving line-breaks and sub-indentation
         /// </summary>
         /// <param name="columnWidth">The number of characters we can use for text</param>
         /// <remarks>
-        /// This method attempts to wrap text without breaking words 
+        /// This method attempts to wrap text without breaking words
         /// For example, if columnWidth is 10 , the input
         /// "a string for wrapping 01234567890123"
         /// would return
         /// "a string
-        /// "for 
+        /// "for
         /// "wrapping
         /// "0123456789
-        /// "0123"          
+        /// "0123"
         /// </remarks>
         /// <returns>this</returns>
         public TextWrapper WordWrap(int columnWidth)
@@ -69,7 +68,7 @@ namespace CommandLine.Text
         public string ToText()
         {
             //return the whole thing as a single string
-            return string.Join(Environment.NewLine,lines);
+            return string.Join(Environment.NewLine, lines);
         }
 
         /// <summary>
@@ -90,7 +89,6 @@ namespace CommandLine.Text
                 .Indent(indentLevel)
                 .ToText();
         }
-
 
         private string [] WordWrapLine(string line,int columnWidth)
         {
@@ -123,26 +121,26 @@ namespace CommandLine.Text
         /// <returns>The same list as is passed in</returns>
         private static List<StringBuilder> AddWordToLastLineOrCreateNewLineIfNecessary(List<StringBuilder> lines, string word,int columnWidth)
         {
-            //The current indentation level is based on the previous line but we need to be careful
+            //The current indentation level is based on the previous line, but we need to be careful
             var previousLine = lines.LastOrDefault()?.ToString() ??string.Empty;
-            
+
             var wouldWrap = !lines.Any() || (word.Length>0 && previousLine.Length + word.Length > columnWidth);
-          
+
             if (!wouldWrap)
             {
                 //The usual case is we just append the 'word' and a space to the current line
-                //Note that trailing spaces will get removed later when we turn the line list 
+                //Note that trailing spaces will get removed later when we turn the line list
                 //into a single string
                 lines.Last().Append(word + ' ');
             }
             else
             {
                 //The 'while' here is to take account of the possibility of someone providing a word
-                //which just can't fit in the current column.  In that case we just split it at the 
+                //which just can't fit in the current column.  In that case we just split it at the
                 //column end.
                 //That's a rare case though - most of the time we'll succeed in a single pass without
                 //having to split
-                //Note that we always do at least one pass even if the 'word' is empty in order to 
+                //Note that we always do at least one pass even if the 'word' is empty in order to
                 //honour sub-indentation and extra spaces within strings
                 do
                 {
@@ -155,25 +153,24 @@ namespace CommandLine.Text
             return lines;
         }
 
-       
         /// <summary>
         /// Return the right part of a string in a way that compensates for Substring's deficiencies
         /// </summary>
         private static string RightString(string str,int n)
         {
-            return (n >= str.Length || str.Length==0) 
-                ? string.Empty 
-                : str.Substring(n);
+            return (n >= str.Length || str.Length==0)
+                ? string.Empty
+                : str[n..];
         }
+
         /// <summary>
         /// Return the left part of a string in a way that compensates for Substring's deficiencies
         /// </summary>
         private static string LeftString(string str,int n)
         {
-            
             return  (n >= str.Length || str.Length==0)
-                ? str 
-                : str.Substring(0,n);
+                ? str
+                : str[..n];
         }
     }
 }

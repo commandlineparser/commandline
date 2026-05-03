@@ -4,6 +4,40 @@
 [![NuGet](https://img.shields.io/nuget/vpre/commandlineparser.svg)](https://www.nuget.org/packages/CommandLineParser/)
 [![Join the Gitter chat!](https://badges.gitter.im/gsscoder/commandline.svg)](https://gitter.im/gsscoder/commandline?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
+# Unixwiz.net update
+
+This is a private, independently-maintained fork of the excellent CommandLineParser package
+for modern .NET applications, and has dropped support for anything but recent .NET versions.
+We have an application that required a change - un-sealing the "OptionValue" and "ValueAttribute"
+classes - and needed to share this with a small circle of customers.
+
+Sorry, FSharp and .netstandard support has been removed. The docs below will be edited at some
+point to ensure that this README.md is not lying.
+
+Do not enable `GeneratePackageOnBuild` - it interferes with expected behavior of `dotnet pack -c Release`
+after a clean build and caused missing-output packaging failures.
+
+The intention is to push the built results to a local NuGet feed (a directory) that can be
+consumed by other projects; we use something like \Dev\NuGetFeed
+
+# SETTING THIS UP ON A NEW MACHINE (Unixwiz version)
+
+* create a NuGet Feed area
+
+PS> mkdir C:\dev\NuGetFeed
+PS> dotnet nuget add source C:\Dev\NuGetFeed --name LocalDevFeed
+
+Now this area is available within Visual Studio as a nuget source (no restart/refresh required)
+
+* publish a build
+
+In the top-level directory (where the `.sln` file is), run:
+
+PS> dotnet pack -c Release -o C:\Dev\NuGetFeed
+
+This publishes the proper files to the local feed
+
+
 # Command Line Parser Library for CLR and NetStandard
 
 **Note:** the API surface has changed since v1.9.x and earlier. If you are looking for documentation on v1.9.x, please see [stable-1.9.71.2](https://github.com/gsscoder/commandline/tree/stable-1.9.71.2)
@@ -16,7 +50,7 @@ C:\Project> NuGet Install CommandLineParser
 
 # Nightly Build
 
-Nightly version of the CommandLineParser can be downloaded from github [Releases](https://github.com/commandlineparser/commandline/releases). 
+Nightly version of the CommandLineParser can be downloaded from github [Releases](https://github.com/commandlineparser/commandline/releases).
 
 The Last new features and fixes, read [changelog](https://github.com/commandlineparser/commandline/blob/master/CHANGELOG.md)
 
@@ -118,7 +152,7 @@ class Options
 	Default = false,
 	HelpText = "Prints all messages to standard output.")]
   public bool Verbose { get; set; }
-  
+
   [Option("stdin",
 	Default = false,
 	HelpText = "Read from stdin")]
@@ -207,7 +241,7 @@ End Sub
 
 ## For verbs:
 
-1. Create separate option classes for each verb.  An options base class is supported.  
+1. Create separate option classes for each verb.  An options base class is supported.
 2. Call ParseArguments with all the verb attribute decorated options classes.
 3. Use MapResult to direct program flow to the verb that was parsed.
 
@@ -313,9 +347,9 @@ let main args =
 See the [changelog](CHANGELOG.md)
 
 # Contributors
-First off, _Thank you!_  All contributions are welcome.  
+First off, _Thank you!_  All contributions are welcome.
 
-Please consider sticking with the GNU getopt standard for command line parsing.  
+Please consider sticking with the GNU getopt standard for command line parsing.
 
 Additionally, for easiest diff compares, please follow the project's tabs settings.  Utilizing the EditorConfig extension for Visual Studio/your favorite IDE is recommended.
 
@@ -346,6 +380,6 @@ __And most importantly, please target the ```develop``` branch in your pull requ
 - Eric Newton
   - ericnewton76+commandlineparser AT gmail DOT com
   - GitHub: [ericnewton76](https://github.com/ericnewton76)
-  - Blog: 
+  - Blog:
   - Twitter: [enorl76](http://twitter.com/enorl76)
-- Moh-Hassan 
+- Moh-Hassan

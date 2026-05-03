@@ -10,6 +10,7 @@ using System.Linq;
 using CSharpx;
 #endif
 
+// ReSharper disable once CheckNamespace
 namespace RailwaySharp.ErrorHandling
 {
 #if !ERRH_INTERNAL
@@ -25,23 +26,13 @@ namespace RailwaySharp.ErrorHandling
     /// Represents the result of a computation.
     /// </summary>
     /// <typeparam name="TSuccess">Type that models the result of a successful computation.</typeparam>
-    /// <typeparam name="TMessage">Type that model a message related to a computation.</typeparam> 
+    /// <typeparam name="TMessage">Type that model a message related to a computation.</typeparam>
 #if !ERRH_INTERNAL
     public
-#endif 
-    abstract class Result<TSuccess, TMessage>
+#endif
+    abstract class Result<TSuccess, TMessage>(ResultType tag)
     {
-        private readonly ResultType _tag;
-
-        protected Result(ResultType tag)
-        {
-            _tag = tag;
-        }
-
-        public ResultType Tag
-        {
-            get { return _tag; }
-        }
+        public ResultType Tag { get; } = tag;
 
         public override string ToString()
         {
@@ -65,10 +56,10 @@ namespace RailwaySharp.ErrorHandling
     /// Represents the result of a successful computation.
     /// </summary>
     /// <typeparam name="TSuccess">Type that models the result of a successful computation.</typeparam>
-    /// <typeparam name="TMessage">Type that model a message related to a computation.</typeparam> 
+    /// <typeparam name="TMessage">Type that model a message related to a computation.</typeparam>
 #if !ERRH_INTERNAL
     public
-#endif 
+#endif
     sealed class Ok<TSuccess, TMessage> : Result<TSuccess, TMessage>
     {
         private readonly Tuple<TSuccess, IEnumerable<TMessage>> _value;
@@ -81,41 +72,22 @@ namespace RailwaySharp.ErrorHandling
             _value = Tuple.Create(success, messages);
         }
 
-        public TSuccess Success
-        {
-            get { return _value.Item1; }
-        }
+        public TSuccess Success => _value.Item1;
 
-        public IEnumerable<TMessage> Messages
-        {
-            get { return _value.Item2; }
-        }
+        public IEnumerable<TMessage> Messages => _value.Item2;
     }
 
     /// <summary>
     /// Represents the result of a failed computation.
     /// </summary>
     /// <typeparam name="TSuccess">Type that models the result of a successful computation.</typeparam>
-    /// <typeparam name="TMessage">Type that model a message related to a computation.</typeparam> 
+    /// <typeparam name="TMessage">Type that model a message related to a computation.</typeparam>
 #if !ERRH_INTERNAL
     public
 #endif
-    sealed class Bad<TSuccess, TMessage> : Result<TSuccess, TMessage>
+    sealed class Bad<TSuccess, TMessage>(IEnumerable<TMessage> messages) : Result<TSuccess, TMessage>(ResultType.Bad)
     {
-        private readonly IEnumerable<TMessage> _messages;
-
-        public Bad(IEnumerable<TMessage> messages)
-            : base(ResultType.Bad)
-        {
-            if (messages == null) throw new ArgumentException(nameof(messages));
-
-            _messages = messages;
-        }
-
-        public IEnumerable<TMessage> Messages
-        {
-            get { return _messages; }
-        }
+        public IEnumerable<TMessage> Messages { get; } = messages ?? throw new ArgumentException(nameof(messages));
     }
 
 #if !ERRH_INTERNAL
@@ -267,8 +239,7 @@ namespace RailwaySharp.ErrorHandling
             if (successFunc == null) throw new ArgumentException(nameof(successFunc));
             if (failureFunc == null) throw new ArgumentException(nameof(failureFunc));
 
-            var ok = trialResult as Ok<TSuccess, TMessage>;
-            if (ok != null) {
+            if (trialResult is Ok<TSuccess, TMessage> ok) {
                 return successFunc(ok.Success, ok.Messages);
             }
             var bad = (Bad<TSuccess, TMessage>)trialResult;
@@ -276,8 +247,8 @@ namespace RailwaySharp.ErrorHandling
         }
 
         /// <summary>
-        /// If the given result is a Success the wrapped value will be returned. 
-        /// Otherwise the function throws an exception with Failure message of the result.
+        /// If the given result is a Success the wrapped value will be returned.
+        /// Otherwise, the function throws an exception with Failure message of the result.
         /// </summary>
 #if ERRH_ENABLE_INLINE_METHODS
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -319,7 +290,7 @@ namespace RailwaySharp.ErrorHandling
 
         /// <summary>
         /// If the result is a Success it executes the given function on the value.
-        /// Otherwise the exisiting failure is propagated.
+        /// Otherwise, the existing failure is propagated.
         /// </summary>
 #if ERRH_ENABLE_INLINE_METHODS
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -350,10 +321,10 @@ namespace RailwaySharp.ErrorHandling
         {
             return Bind(x => x, result);
         }
-        
+
         /// <summary>
-        /// If the wrapped function is a success and the given result is a success the function is applied on the value. 
-        /// Otherwise the exisiting error messages are propagated.
+        /// If the wrapped function is a success and the given result is a success the function is applied on the value.
+        /// Otherwise, the existing error messages are propagated.
         /// </summary>
 #if ERRH_ENABLE_INLINE_METHODS
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -423,7 +394,7 @@ namespace RailwaySharp.ErrorHandling
         {
             return Lift(Enumerable.Reverse,
                 xs.Aggregate<Result<TSuccess, TMessage>, Result<IEnumerable<TSuccess>, TMessage>, Result<IEnumerable<TSuccess>, TMessage>>(
-                null, 
+                null,
                 (result, next) => {
                     if (result.Tag == ResultType.Ok && next.Tag == ResultType.Ok) {
                         var ok1 = (Ok<IEnumerable<TSuccess>, TMessage>)result;
@@ -445,7 +416,7 @@ namespace RailwaySharp.ErrorHandling
                     }
 
                     var bad1 = (Bad<IEnumerable<TSuccess>, TMessage>)result;
-                    var bad2 = (Bad<TSuccess, TMessage>)next;            
+                    var bad2 = (Bad<TSuccess, TMessage>)next;
                     return new Bad<IEnumerable<TSuccess>, TMessage>(bad1.Messages.Concat(bad2.Messages));
                 }, x => x));
         }
@@ -472,8 +443,7 @@ namespace RailwaySharp.ErrorHandling
             if (ifSuccess == null) throw new ArgumentException(nameof(ifSuccess));
             if (ifFailure == null) throw new ArgumentException(nameof(ifFailure));
 
-            var ok = result as Ok<TSuccess, TMessage>;
-            if (ok != null) {
+            if (result is Ok<TSuccess, TMessage> ok) {
                 ifSuccess(ok.Success, ok.Messages);
                 return;
             }
@@ -546,7 +516,7 @@ namespace RailwaySharp.ErrorHandling
 
         /// <summary>
         /// If the result is a Success it executes the given Func on the value.
-        /// Otherwise the exisiting failure is propagated.
+        /// Otherwise, the existing failure is propagated.
         /// </summary>
 #if ERRH_ENABLE_INLINE_METHODS
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -560,7 +530,7 @@ namespace RailwaySharp.ErrorHandling
         /// <summary>
         /// If the result is a Success it executes the given Func on the value.
         /// If the result of the Func is a Success it maps it using the given Func.
-        /// Otherwise the exisiting failure is propagated.
+        /// Otherwise, the existing failure is propagated.
         /// </summary>
 #if ERRH_ENABLE_INLINE_METHODS
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -633,7 +603,7 @@ namespace RailwaySharp.ErrorHandling
         }
 
         /// <summary>
-        /// Returns messages in case of success, otherwise an empty sequence. 
+        /// Returns messages in case of success, otherwise an empty sequence.
         /// </summary>
         public static IEnumerable<TMessage> SuccessMessages<TSuccess, TMessage>(this Result<TSuccess, TMessage> result)
         {

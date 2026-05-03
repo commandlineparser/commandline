@@ -10,7 +10,7 @@ using CSharpx;
 namespace CommandLine.Text
 {
     /// <summary>
-    /// Models the copyright part of an help text.
+    /// Models the copyright part of a help text.
     /// You can assign it where you assign any <see cref="System.String"/> instance.
     /// </summary>
     public class CopyrightInfo
@@ -27,13 +27,7 @@ namespace CommandLine.Text
         /// <summary>
         /// An empty object used for initialization.
         /// </summary>
-        public static CopyrightInfo Empty
-        {
-            get
-            {
-                return new CopyrightInfo("author", DateTime.Now.Year);
-            }
-        }
+        public static CopyrightInfo Empty => new("author", DateTime.Now.Year);
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CommandLine.Text.CopyrightInfo"/> class
@@ -71,8 +65,8 @@ namespace CommandLine.Text
         /// <exception cref="System.ArgumentOutOfRangeException">Thrown when parameter <paramref name="copyrightYears"/> is not supplied.</exception>
         public CopyrightInfo(bool isSymbolUpper, string author, params int[] copyrightYears)
         {
-            if (string.IsNullOrWhiteSpace(author)) throw new ArgumentException("author");
-            if (copyrightYears.Length == 0) throw new ArgumentOutOfRangeException("copyrightYears");
+            if (string.IsNullOrWhiteSpace(author)) throw new ArgumentException(nameof(author));
+            if (copyrightYears.Length == 0) throw new ArgumentOutOfRangeException(nameof(copyrightYears));
 
             const int ExtraLength = 10;
             this.isSymbolUpper = isSymbolUpper;
@@ -121,7 +115,7 @@ namespace CommandLine.Text
                             ? Empty
                             // if no copyright attribute exist but a company attribute does, use it as copyright holder
                             : new CopyrightInfo(companyAttr.FromJust().Company, DateTime.Now.Year);
-                        
+
                 }
             }
         }
@@ -129,10 +123,7 @@ namespace CommandLine.Text
         /// <summary>
         /// Gets a different copyright word when overridden in a derived class.
         /// </summary>
-        protected virtual string CopyrightWord
-        {
-            get { return DefaultCopyrightWord; }
-        }
+        protected virtual string CopyrightWord => DefaultCopyrightWord;
 
         /// <summary>
         /// Converts the copyright instance to a <see cref="System.String"/>.

@@ -11,10 +11,6 @@ namespace CommandLine.Text
     /// </summary>
     public sealed class Example : IEquatable<Example>
     {
-        private readonly string helpText;
-        private readonly IEnumerable<UnParserSettings> formatStyles;
-        private readonly object sample;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="CommandLine.Text.Example"/> class.
         /// </summary>
@@ -23,13 +19,11 @@ namespace CommandLine.Text
         /// <param name="sample">A sample instance.</param>
         public Example(string helpText, IEnumerable<UnParserSettings> formatStyles, object sample)
         {
-            if (string.IsNullOrEmpty(helpText)) throw new ArgumentException("helpText can't be null or empty", "helpText");
-            if (formatStyles == null) throw new ArgumentNullException("formatStyles");
-            if (sample == null) throw new ArgumentNullException("sample");
+            if (string.IsNullOrEmpty(helpText)) throw new ArgumentException("helpText can't be null or empty", nameof(helpText));
 
-            this.helpText = helpText;
-            this.formatStyles = formatStyles;
-            this.sample = sample;
+            this.HelpText = helpText;
+            this.FormatStyles = formatStyles ?? throw new ArgumentNullException(nameof(formatStyles));
+            this.Sample = sample ?? throw new ArgumentNullException(nameof(sample));
         }
 
         /// <summary>
@@ -54,28 +48,19 @@ namespace CommandLine.Text
         }
 
         /// <summary>
-        /// Example description. 
+        /// Example description.
         /// </summary>
-        public string HelpText
-        {
-            get { return helpText; }
-        }
-        
+        public string HelpText { get; }
+
         /// <summary>
         /// A sequence of format styles.
         /// </summary>
-        public IEnumerable<UnParserSettings> FormatStyles
-        {
-            get { return this.formatStyles; }
-        }
+        public IEnumerable<UnParserSettings> FormatStyles { get; }
 
         /// <summary>
         /// A sample instance.
         /// </summary>
-        public object Sample
-        {
-            get { return sample; }
-        }
+        public object Sample { get; }
 
         /// <summary>
         /// Determines whether the specified <see cref="System.Object"/> is equal to the current <see cref="System.Object"/>.
@@ -84,8 +69,7 @@ namespace CommandLine.Text
         /// <returns><value>true</value> if the specified <see cref="System.Object"/> is equal to the current <see cref="System.Object"/>; otherwise, <value>false</value>.</returns>
         public override bool Equals(object obj)
         {
-            var other = obj as Example;
-            if (other != null)
+            if (obj is Example other)
             {
                 return Equals(other);
             }
